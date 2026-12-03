@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="微软待办">
+  <title>微软待办 · DSH 控制台</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="" width="38" height="38">
+        <div>
+          <h1>微软待办</h1>
+          <p class="sub" id="conn-label">正在连接…</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="refresh-btn" title="刷新" aria-label="刷新">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="icon-btn" id="signout-btn" title="退出登录" aria-label="退出登录" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="loading" class="panel">
+        <div class="spinner"></div>
+        <p>正在读取你的待办…</p>
+      </section>
+
+      <section id="signin" class="panel signin" hidden>
+        <div class="big-icon">✓</div>
+        <h2>连接 Microsoft To Do</h2>
+        <p class="muted">登录后，这个页面和你电脑上的 To Do 会同步同一份清单与提醒。</p>
+        <button class="primary" id="signin-btn">使用 Microsoft 账号登录</button>
+        <div id="device-code" class="device-code" hidden>
+          <p>在打开的微软页面里输入这段代码：</p>
+          <div class="code" id="user-code">----</div>
+          <div class="row">
+            <a class="ghost" id="verify-link" href="https://login.microsoft.com/device" target="_blank" rel="noreferrer">打开登录页</a>
+            <button class="ghost" id="copy-code-btn">复制代码</button>
+          </div>
+          <p class="muted small" id="device-status">等待你在微软页面完成登录…</p>
+        </div>
+        <p class="muted small">登录采用微软官方的设备码流程，令牌只保存在这台电脑上。</p>
+        <div id="signin-error" class="error" hidden></div>
+      </section>
+
+      <section id="app" hidden>
+        <div class="stats" id="stats"></div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="tasks" role="tab">任务</button>
+          <button class="tab" data-tab="lists" role="tab">清单</button>
+          <button class="tab" data-tab="automations" role="tab">自动化</button>
+          <button class="tab" data-tab="settings" role="tab">设置</button>
+        </div>
+
+        <section class="tab-panel" data-panel="tasks">
+          <form class="quick-add" id="quick-add">
+            <input id="quick-title" placeholder="添加任务，回车保存…" autocomplete="off" maxlength="255">
+            <button class="primary" type="submit" aria-label="添加">+</button>
+          </form>
+          <div class="filters" id="filters">
+            <button class="chip active" data-view="today">今天</button>
+            <button class="chip" data-view="overdue">逾期</button>
+            <button class="chip" data-view="upcoming">计划中</button>
+            <button class="chip" data-view="open">全部</button>
+            <button class="chip" data-view="completed">已完成</button>
+          </div>
+          <div class="list-filter" id="list-filter"></div>
+          <div id="task-list" class="task-list"></div>
+          <p class="empty" id="task-empty" hidden>这里空的，很好。</p>
+        </section>
+
+        <section class="tab-panel" data-panel="lists" hidden>
+          <form class="quick-add" id="list-add">
+            <input id="list-name" placeholder="新建清单（例如：工作、家庭）…" maxlength="100" autocomplete="off">
+            <button class="primary" type="submit" aria-label="新建清单">+</button>
+          </form>
+          <div id="list-cards" class="list-cards"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="automations" hidden>
+          <div class="section-head">
+            <div>
+              <h2>自动化</h2>
+              <p class="muted small">到点自动整理任务、补提醒、生成摘要。规则保存在本机。</p>
+            </div>
+            <button class="primary small" id="new-rule-btn">新建</button>
+          </div>
+          <div id="rule-cards" class="rule-cards"></div>
+          <p class="empty" id="rule-empty" hidden>还没有自动化规则。试试「每天 9 点生成今日摘要」。</p>
+          <div id="rule-logs" class="logs"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="settings" hidden>
+          <div class="card">
+            <h2>账户</h2>
+            <div id="account-box" class="account"></div>
+          </div>
+          <div class="card">
+            <h2>手机访问</h2>
+            <p class="muted small">用手机相机扫描二维码，即可在手机浏览器里管理待办。二维码包含访问令牌，请勿外传。</p>
+            <div class="qr-wrap"><img id="qr-img" alt="手机控制台二维码" width="220" height="220"></div>
+            <div class="copy-row">
+              <input id="console-url" readonly>
+              <button class="ghost" id="copy-url-btn">复制</button>
+            </div>
+            <button class="ghost danger-text" id="rotate-btn">重置访问令牌</button>
+          </div>
+          <div class="card">
+            <h2>Microsoft To Do</h2>
+            <div class="row wrap">
+              <a class="ghost" href="https://to-do.office.com/tasks/" target="_blank" rel="noreferrer">在浏览器打开 To Do</a>
+              <a class="ghost" href="ms-to-do://" id="open-todo-app">打开电脑上的 To Do 应用</a>
+            </div>
+          </div>
+          <div class="card">
+            <h2>应用与通知</h2>
+            <label class="field">
+              <span>Azure 应用 client id（留空使用内置公共客户端）</span>
+              <input id="client-id" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
+            </label>
+            <p class="muted small" id="client-source"></p>
+            <label class="switch">
+              <input type="checkbox" id="notifications-toggle">
+              <span>自动化结果使用系统通知（仅电脑）</span>
+            </label>
+            <div class="row"><button class="primary small" id="save-settings-btn">保存设置</button></div>
+          </div>
+          <div class="card">
+            <h2>关于</h2>
+            <p class="muted small" id="about"></p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" hidden>
+      <button class="nav-btn active" data-tab="tasks">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>任务</span>
+      </button>
+      <button class="nav-btn" data-tab="lists">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <span>清单</span>
+      </button>
+      <button class="nav-btn" data-tab="automations">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+        <span>自动化</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modal-title">编辑</h2>
+        <button class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

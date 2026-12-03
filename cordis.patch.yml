@@ -1,0 +1,11 @@
+# dsh-microsoft-todo bundle layer: insert the plugin once.
+# User-specific settings belong in the profile's own patch layer, e.g.
+#
+# - id: dsh-microsoft-todo
+#   config:
+#     port: 37421
+#     host: 0.0.0.0
+#     timeZone: Asia/Shanghai
+- insert:
+    - id: dsh-microsoft-todo
+      name: 'dsh-microsoft-todo'
