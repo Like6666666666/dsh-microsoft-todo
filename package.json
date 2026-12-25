@@ -49,5 +49,13 @@
         "0.2.2-rc.5": "compatible"
       }
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Like6666666666/dsh-microsoft-todo.git"
+  },
+  "homepage": "https://github.com/Like6666666666/dsh-microsoft-todo#readme",
+  "bugs": {
+    "url": "https://github.com/Like6666666666/dsh-microsoft-todo/issues"
   }
 }
